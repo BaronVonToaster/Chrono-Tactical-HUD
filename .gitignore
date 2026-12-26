@@ -1,0 +1,8 @@
+Chrono.Host/bin/
+Chrono.Host/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

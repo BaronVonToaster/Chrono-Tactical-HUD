@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080a0e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CHRONO // Galactic Tactical Chronometer &amp; Scheduler</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/styles.css?v=24" />
+</head>
+<body>
+  <div class="hud-grid-bg" aria-hidden="true"></div>
+  <div class="hud-scanlines" aria-hidden="true"></div>
+  <div id="hud-pattern-layer" class="hud-pattern-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Tactical Header -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div id="active-emblem" class="faction-emblem" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-code">CHRONO // TAC-OS</span>
+            <span id="theme-era-badge" class="era-badge">IMPERIAL ERA</span>
+          </div>
+          <div id="theme-subtitle" class="brand-subtitle">Galactic Empire // Death Star Tactical Deck</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="btn-notify-perm" class="hud-btn hud-btn-sm" title="Enable Device Notifications">
+          <span class="status-dot" id="notify-dot"></span>
+          <span id="notify-label">Alerts</span>
+        </button>
+        <button id="btn-sound-toggle" class="hud-btn hud-btn-sm" title="Toggle Master Tactical Audio">
+          Audio: ON
+        </button>
+        <div class="sfx-quick-group" role="group" aria-label="Sound Effect Toggles">
+          <button id="btn-sfx-clicks" class="hud-btn hud-btn-xs sfx-pill active" title="Toggle UI Click SFX">SFX: Clicks</button>
+          <button id="btn-sfx-pomo" class="hud-btn hud-btn-xs sfx-pill active" title="Toggle Pomodoro Timer SFX">SFX: Timer</button>
+          <button id="btn-sfx-alerts" class="hud-btn hud-btn-xs sfx-pill active" title="Toggle Reminder Alert SFX">SFX: Alerts</button>
+        </div>
+        <button id="btn-clock-format" class="hud-btn hud-btn-sm" title="Toggle 24H / 12H">
+          24H
+        </button>
+        <button id="btn-install-app" class="hud-btn hud-btn-sm hud-btn-accent hidden" title="Install on Device">
+          Install App
+        </button>
+        <button id="btn-backup" class="hud-btn hud-btn-sm" title="Backup &amp; Device Setup">
+          System
+        </button>
+        <button id="btn-minimize" class="hud-btn hud-btn-xs" title="Minimize to Compact HUD">
+          &#9635; Mini
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Alert / Reminder Banner -->
+    <div id="alert-banner" class="alert-banner hidden" role="alert">
+      <div class="alert-banner-content">
+        <span class="alert-tag">PRIORITY TRANSMISSION</span>
+        <span id="alert-message"></span>
+      </div>
+      <div class="alert-actions">
+        <button id="btn-alert-dismiss" class="hud-btn hud-btn-sm">Acknowledge</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-rail" aria-label="Primary Navigation">
+      <button class="nav-tab active" data-view="command">
+        <span class="nav-index">01</span>
+        <span class="nav-label">Command Deck</span>
+      </button>
+      <button class="nav-tab" data-view="scheduler">
+        <span class="nav-index">02</span>
+        <span class="nav-label" id="nav-label-schedule">Scheduler &amp; Templates</span>
+      </button>
+      <button class="nav-tab" data-view="tasks">
+        <span class="nav-index">03</span>
+        <span class="nav-label" id="nav-label-tasks">Task Holo-Log</span>
+      </button>
+      <button class="nav-tab" data-view="themes">
+        <span class="nav-index">04</span>
+        <span class="nav-label">Factions &amp; Themes (16)</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main class="main-viewport">
+      <!-- VIEW 1: COMMAND DECK (Chronometer + Pomodoro + Active Telemetry) -->
+      <section id="view-command" class="view-section active">
+        <div class="command-grid">
+          <!-- Chronometer Panel -->
+          <div class="hud-panel chronometer-panel">
+            <div class="panel-header">
+              <span class="panel-title">GALACTIC CHRONOMETER</span>
+              <span class="panel-meta" id="chrono-sector">CORUSCANT STANDARD</span>
+            </div>
+            <div class="chrono-visual-wrap">
+              <svg class="chrono-dial" viewBox="0 0 260 260">
+                <g id="chrono-outer-frame"></g>
+                <circle class="dial-ring-ticks" cx="130" cy="130" r="106" />
+                <circle class="dial-ring-inner" cx="130" cy="130" r="78" />
+                <g id="chrono-hour-ticks"></g>
+                <line id="hand-hour" class="dial-hand-hour" x1="130" y1="130" x2="130" y2="74" />
+                <line id="hand-minute" class="dial-hand-min" x1="130" y1="130" x2="130" y2="50" />
+                <line id="hand-second" class="dial-hand-sec" x1="130" y1="142" x2="130" y2="34" />
+                <circle class="dial-pivot" cx="130" cy="130" r="5" />
+              </svg>
+              <div class="chrono-digital">
+                <div id="chrono-time" class="chrono-time">00:00:00</div>
+                <div id="chrono-date" class="chrono-date">---</div>
+              </div>
+            </div>
+            <div class="active-block-readout">
+              <div class="readout-label">CURRENT SCHEDULE BLOCK</div>
+              <div id="current-block-title" class="readout-value">No active routine block</div>
+              <div id="next-block-info" class="readout-sub">Next: --:--</div>
+            </div>
+          </div>
+
+          <!-- Pomodoro Tactical Timer -->
+          <div class="hud-panel pomodoro-panel">
+            <div class="panel-header">
+              <span class="panel-title" id="pomo-panel-title">TACTICAL ENGAGEMENT</span>
+              <span class="panel-meta" id="pomo-cycle-counter">CYCLE 0 / 4</span>
+            </div>
+
+            <div class="pomo-mode-tabs">
+              <button class="pomo-mode-btn active" data-mode="focus" id="btn-mode-focus">Focus</button>
+              <button class="pomo-mode-btn" data-mode="shortBreak" id="btn-mode-short">Short Break</button>
+              <button class="pomo-mode-btn" data-mode="longBreak" id="btn-mode-long">Long Break</button>
+            </div>
+
+            <div class="pomo-ring-wrap">
+              <svg id="pomo-svg" class="pomo-svg" viewBox="0 0 240 240"></svg>
+              <div class="pomo-center-readout">
+                <div id="pomo-display" class="pomo-time">25:00</div>
+                <div id="pomo-status-text" class="pomo-status">STANDBY</div>
+              </div>
+            </div>
+
+            <div class="pomo-controls">
+              <button id="btn-pomo-start" class="hud-btn hud-btn-primary">Engage</button>
+              <button id="btn-pomo-reset" class="hud-btn">Reset</button>
+              <button id="btn-pomo-skip" class="hud-btn">Skip Phase</button>
+            </div>
+
+            <div class="pomo-settings-bar">
+              <label class="mini-field">
+                <span>Focus (m)</span>
+                <input type="number" id="inp-pomo-focus" min="1" max="180" value="25" />
+              </label>
+              <label class="mini-field">
+                <span>Short (m)</span>
+                <input type="number" id="inp-pomo-short" min="1" max="60" value="5" />
+              </label>
+              <label class="mini-field">
+                <span>Long (m)</span>
+                <input type="number" id="inp-pomo-long" min="1" max="90" value="15" />
+              </label>
+              <label class="mini-field checkbox-field">
+                <input type="checkbox" id="chk-pomo-auto" />
+                <span>Auto-Next</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Command Deck Quick Overview (Today's Upcoming Tasks & Blocks) -->
+          <div class="hud-panel quick-feed-panel">
+            <div class="panel-header">
+              <span class="panel-title">ACTIVE DIRECTIVES &amp; TIMELINE</span>
+              <button class="hud-btn hud-btn-sm" id="btn-quick-add-task">+ New Task</button>
+            </div>
+            <div class="quick-feed-columns">
+              <div>
+                <h3 class="sub-heading">TODAY'S ROUTINE BLOCKS</h3>
+                <div id="command-today-blocks" class="compact-list"></div>
+              </div>
+              <div>
+                <h3 class="sub-heading">PRIORITY REMINDERS</h3>
+                <div id="command-priority-tasks" class="compact-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SCHEDULER & ROUTINE TEMPLATES -->
+      <section id="view-scheduler" class="view-section">
+        <div class="scheduler-layout">
+          <!-- Left: Daily Expanded Timeline -->
+          <div class="hud-panel">
+            <div class="panel-header">
+              <span class="panel-title">SECTOR DUTY TIMELINE</span>
+              <div class="date-nav">
+                <button id="btn-date-prev" class="hud-btn hud-btn-sm">&lt;</button>
+                <input type="date" id="sched-date-picker" class="hud-input-date" />
+                <button id="btn-date-today" class="hud-btn hud-btn-sm">Today</button>
+                <button id="btn-date-next" class="hud-btn hud-btn-sm">&gt;</button>
+              </div>
+            </div>
+            <div class="toolbar-row">
+              <button id="btn-add-block" class="hud-btn hud-btn-primary">+ Add Time Block</button>
+              <button id="btn-save-as-template" class="hud-btn">Save Schedule as Template</button>
+            </div>
+            <div id="daily-timeline-list" class="timeline-list"></div>
+          </div>
+
+          <!-- Right: Routine Schedule Templates -->
+          <div class="hud-panel">
+            <div class="panel-header">
+              <span class="panel-title">ROUTINE SCHEDULE TEMPLATES</span>
+              <button id="btn-new-template" class="hud-btn hud-btn-sm hud-btn-primary">+ New Template</button>
+            </div>
+            <p class="panel-desc">
+              Create reusable routine templates with custom hourly, daily, weekly, monthly, or multi-time-per-day blocks, then deploy them to your active schedule.
+            </p>
+            <div id="templates-list" class="templates-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TASK & REMINDER HOLO-LOG -->
+      <section id="view-tasks" class="view-section">
+        <div class="hud-panel">
+          <div class="panel-header">
+            <span class="panel-title" id="tasks-panel-title">TASK &amp; REMINDER HOLO-LOG</span>
+            <div class="toolbar-row">
+              <select id="task-filter" class="hud-select">
+                <option value="all">All Directives</option>
+                <option value="pending">Pending Only</option>
+                <option value="completed">Completed</option>
+              </select>
+              <button id="btn-add-task" class="hud-btn hud-btn-primary">+ New Task Reminder</button>
+            </div>
+          </div>
+          <div id="tasks-list" class="tasks-list"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: 16 STAR WARS THEMES -->
+      <section id="view-themes" class="view-section">
+        <div class="hud-panel">
+          <div class="panel-header">
+            <span class="panel-title">GALACTIC FACTION &amp; WORLD THEMES (16)</span>
+            <span class="panel-meta">OLD REPUBLIC // PREQUEL // CLONE WARS // REBELS // OT // MANDALORIAN</span>
+          </div>
+          <div id="themes-grid" class="themes-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MINIMIZED COMPACT HUD (Bottom-Right Toolbar Tab) -->
+    <section id="mini-deck" class="hud-panel mini-deck hidden" aria-label="Compact Chronometer &amp; Pomodoro">
+      <div class="mini-top-row">
+        <span id="mini-phase-badge" class="mini-phase-badge" title="Focus"></span>
+        <button id="btn-expand" class="hud-btn hud-btn-xs" title="Restore Full HUD">
+          &#9633;
+        </button>
+      </div>
+
+      <div class="mini-shape-wrap">
+        <svg id="mini-shape-svg" class="mini-shape-svg" viewBox="0 0 180 180" aria-hidden="true"></svg>
+        <div id="mini-pomo-phase" class="mini-pomo-phase hidden">COMPLETE</div>
+      </div>
+
+      <div class="mini-datetime-row">
+        <span id="mini-time" class="mini-time">00:00</span>
+        <span class="mini-sep">&middot;</span>
+        <span id="mini-date" class="mini-date">---</span>
+      </div>
+
+      <div class="mini-controls">
+        <button id="btn-mini-action" class="hud-btn hud-btn-primary hud-btn-xs">Engage</button>
+        <button id="btn-mini-reset" class="hud-btn hud-btn-xs" title="Reset">&#8634;</button>
+        <button id="btn-mini-skip" class="hud-btn hud-btn-xs" title="Skip">&raquo;</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: BLOCK / TASK / RECURRENCE EDITOR -->
+  <div id="editor-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="hud-panel modal-card">
+      <div class="panel-header">
+        <span id="modal-title" class="panel-title">CONFIGURE DIRECTIVE</span>
+        <button id="btn-modal-close" class="hud-btn hud-btn-sm">X</button>
+      </div>
+      <form id="editor-form" class="editor-form">
+        <input type="hidden" id="edit-kind" />
+        <input type="hidden" id="edit-id" />
+        <input type="hidden" id="edit-template-id" />
+
+        <div class="form-grid">
+          <label class="form-field full-width">
+            <span>Title / Designation</span>
+            <input type="text" id="edit-title" required placeholder="e.g., Deep Focus Protocol" />
+          </label>
+
+          <label class="form-field">
+            <span>Start / Due Time</span>
+            <input type="time" id="edit-time" value="09:00" required />
+          </label>
+
+          <label class="form-field" id="field-duration">
+            <span>Duration (Minutes)</span>
+            <input type="number" id="edit-duration" min="5" max="720" value="30" />
+          </label>
+
+          <label class="form-field hidden" id="field-priority">
+            <span>Priority Level</span>
+            <select id="edit-priority">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+
+          <label class="form-field hidden" id="field-lead">
+            <span>Reminder Lead Time</span>
+            <select id="edit-lead">
+              <option value="0">At due time</option>
+              <option value="5">5 min before</option>
+              <option value="10" selected>10 min before</option>
+              <option value="15">15 min before</option>
+              <option value="30">30 min before</option>
+              <option value="60">1 hour before</option>
+            </select>
+          </label>
+
+          <label class="form-field" id="field-category">
+            <span>Category</span>
+            <select id="edit-category">
+              <option value="focus">Deep Focus</option>
+              <option value="briefing">Briefing</option>
+              <option value="recovery">Recovery / Break</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="review">Review / Debrief</option>
+            </select>
+          </label>
+
+          <label class="form-field checkbox-field" id="field-linked-pomo">
+            <input type="checkbox" id="edit-linked-pomo" />
+            <span>Auto-link with Pomodoro Focus</span>
+          </label>
+        </div>
+
+        <!-- Highly Customizable Recurrence Builder -->
+        <div class="recurrence-box">
+          <div class="recurrence-header">
+            <span>RECURRENCE CONFIGURATION</span>
+            <span id="recurrence-preview-text" class="recurrence-preview">Every day</span>
+          </div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Recurrence Pattern</span>
+              <select id="rec-type">
+                <option value="once">One-Time Only</option>
+                <option value="hourly">Hourly (Every N Hours)</option>
+                <option value="times_per_day">Multiple Times Throughout Day</option>
+                <option value="daily" selected>Daily</option>
+                <option value="weekly">Weekly (Specific Days)</option>
+                <option value="monthly">Monthly (Date or Nth Weekday)</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </label>
+
+            <label class="form-field" id="rec-interval-wrap">
+              <span id="rec-interval-label">Every (N)</span>
+              <input type="number" id="rec-interval" min="1" max="365" value="1" />
+            </label>
+
+            <label class="form-field">
+              <span>Start Date</span>
+              <input type="date" id="rec-start-date" />
+            </label>
+
+            <label class="form-field">
+              <span>End Condition</span>
+              <select id="rec-end-type">
+                <option value="never">No End Date</option>
+                <option value="on_date">End On Date</option>
+              </select>
+            </label>
+
+            <label class="form-field hidden" id="rec-end-date-wrap">
+              <span>End Date</span>
+              <input type="date" id="rec-end-date" />
+            </label>
+          </div>
+
+          <!-- Conditional Sub-Configs -->
+          <div id="rec-sub-hourly" class="rec-sub hidden">
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Active Window Start</span>
+                <input type="time" id="rec-win-start" value="08:00" />
+              </label>
+              <label class="form-field">
+                <span>Active Window End</span>
+                <input type="time" id="rec-win-end" value="20:00" />
+              </label>
+            </div>
+          </div>
+
+          <div id="rec-sub-times" class="rec-sub hidden">
+            <div class="form-field full-width">
+              <span>Times Throughout Day (comma-separated 24h HH:MM)</span>
+              <input type="text" id="rec-times-list" placeholder="08:00, 12:30, 17:00, 21:00" value="08:00, 12:30, 17:00" />
+            </div>
+          </div>
+
+          <div id="rec-sub-daily" class="rec-sub hidden">
+            <label class="form-field">
+              <span>Day Filter</span>
+              <select id="rec-daily-filter">
+                <option value="all">All Days</option>
+                <option value="weekdays">Weekdays Only (Mon–Fri)</option>
+                <option value="weekends">Weekends Only (Sat–Sun)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="rec-sub-weekly" class="rec-sub hidden">
+            <span class="sub-label">Repeat On Days:</span>
+            <div class="weekday-pills" id="rec-weekdays">
+              <button type="button" class="day-pill" data-day="0">Sun</button>
+              <button type="button" class="day-pill active" data-day="1">Mon</button>
+              <button type="button" class="day-pill" data-day="2">Tue</button>
+              <button type="button" class="day-pill active" data-day="3">Wed</button>
+              <button type="button" class="day-pill" data-day="4">Thu</button>
+              <button type="button" class="day-pill active" data-day="5">Fri</button>
+              <button type="button" class="day-pill" data-day="6">Sat</button>
+            </div>
+          </div>
+
+          <div id="rec-sub-monthly" class="rec-sub hidden">
+            <div class="form-grid">
+              <label class="form-field">
+                <span>Monthly Mode</span>
+                <select id="rec-monthly-mode">
+                  <option value="day_of_month">Specific Day of Month</option>
+                  <option value="nth_weekday">Relative Weekday (e.g. 1st Mon)</option>
+                </select>
+              </label>
+              <label class="form-field" id="rec-dom-wrap">
+                <span>Day of Month (1–31 or 'last')</span>
+                <input type="text" id="rec-dom" value="1" />
+              </label>
+              <label class="form-field hidden" id="rec-nth-wrap">
+                <span>Which Week</span>
+                <select id="rec-nth-week">
+                  <option value="1">1st</option>
+                  <option value="2">2nd</option>
+                  <option value="3">3rd</option>
+                  <option value="4">4th</option>
+                  <option value="-1">Last</option>
+                </select>
+              </label>
+              <label class="form-field hidden" id="rec-nth-wd-wrap">
+                <span>Weekday</span>
+                <select id="rec-nth-weekday">
+                  <option value="0">Sunday</option>
+                  <option value="1" selected>Monday</option>
+                  <option value="2">Tuesday</option>
+                  <option value="3">Wednesday</option>
+                  <option value="4">Thursday</option>
+                  <option value="5">Friday</option>
+                  <option value="6">Saturday</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-modal-cancel" class="hud-btn">Cancel</button>
+          <button type="submit" class="hud-btn hud-btn-primary">Commit Directive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SYSTEM / BACKUP / DEVICE INSTALL -->
+  <div id="system-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="hud-panel modal-card">
+      <div class="panel-header">
+        <span class="panel-title">SYSTEM &amp; CROSS-DEVICE DEPLOYMENT</span>
+        <button id="btn-sys-close" class="hud-btn hud-btn-sm">X</button>
+      </div>
+      <div class="system-body">
+        <div class="sys-section">
+          <h3>Device Installation (Windows / Apple / Android)</h3>
+          <ul class="sys-list">
+            <li><strong>Windows / macOS (Chrome or Edge):</strong> Click <em>Install App</em> in the top bar or browser address bar to install CHRONO as a standalone desktop window with offline support.</li>
+            <li><strong>Apple iOS / iPadOS (Safari):</strong> Tap the <em>Share</em> icon and select <em>Add to Home Screen</em>.</li>
+            <li><strong>Android (Chrome):</strong> Tap the menu (&#8942;) and select <em>Install App</em> or <em>Add to Home screen</em>.</li>
+          </ul>
+        </div>
+        <div class="sys-section">
+          <h3>Holocron Data Backup</h3>
+          <div class="toolbar-row">
+            <button id="btn-export-json" class="hud-btn hud-btn-primary">Export Backup (.json)</button>
+            <label class="hud-btn" style="cursor:pointer;">
+              Import Backup (.json)
+              <input type="file" id="inp-import-json" accept=".json" class="hidden" />
+            </label>
+            <button id="btn-reset-defaults" class="hud-btn hud-btn-danger">Reset Defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=24"></script>
+</body>
+</html>
