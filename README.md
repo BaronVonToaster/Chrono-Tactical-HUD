@@ -22,7 +22,7 @@ A device-based, offline-capable **Star Wars tactical chronometer, Pomodoro focus
   5. Mandalorian (Beskar Forge)
   6. Galactic Republic (Clone Wars)
   7. Separatist Alliance (CIS)
-  8. Tatooine // Twin Suns
+  8. Bounty Hunter's Guild // Mos Eisley
   9. Hoth // Echo Base
   10. Endor // Forest Moon
   11. Bespin // Cloud City
